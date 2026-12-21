@@ -6,7 +6,7 @@ Tags:              pdf-viewer, pdf-embed, flipbook, 3d-flipbook, ebook
 Requires at least: 3.0
 Tested up to:      7.1
 Requires PHP:      7.0
-Stable tag:        1.6.1
+Stable tag:        1.6.2
 License:           GPLv2 or later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -185,6 +185,9 @@ No. Appsero only collects basic telemetry data after you give permission. It's 1
 12. Settings: display and behavior, archive page, book details and brand colors.
 
 == Changelog ==
+
+= 1.6.2 =
+* Fixed: the "Pro" tab in the PDF editor (with "Unlock with Pro") kept showing on sites where the Pro add-on is installed and licensed. It now appears only while Pro isn't active.
 
 = 1.6.1 =
 * Changed: the plugin's homepage link now opens its page on lieusoft.com (features, Free vs Pro comparison, reviews and FAQ). The live demo stays linked from the description. No functional changes.
@@ -417,6 +420,9 @@ No. Appsero only collects basic telemetry data after you give permission. It's 1
 * Initial release 🎉
 
 == Upgrade Notice ==
+
+= 1.6.2 =
+Pro users no longer see the "Unlock with Pro" tab in the PDF editor.
 
 = 1.5.9 =
 Large PDFs open far faster (only the pages being viewed are downloaded), plus a redesigned single PDF page.

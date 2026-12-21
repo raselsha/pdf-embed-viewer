@@ -202,4 +202,14 @@ class Pro_Offer {
 	}
 }
 
-new Pro_Offer();
+// Build this after the Pro add-on has loaded: Pro defines PDFEV_Pro_Functions on
+// plugins_loaded (priority 10), while this file is included earlier, when the
+// free plugin itself loads. Constructed at include time, the class_exists()
+// check above always failed, so Pro users still saw the "Unlock with Pro" tab.
+add_action(
+	'plugins_loaded',
+	static function () {
+		new Pro_Offer();
+	},
+	20
+);
