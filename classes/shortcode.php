@@ -36,6 +36,7 @@ class Shortcode{
                 'show_year'           => 'yes',
                 'show_edition'        => 'yes',
                 'show_download'       => '',
+                'toc_open'            => '',
             ),
             $atts,
             'pdfev_embed_viewer'

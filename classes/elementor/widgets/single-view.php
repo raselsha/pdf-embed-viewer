@@ -107,6 +107,19 @@ class PDFEV_Single_Widget extends Widget_Base {
 				],
 			]
 		);
+		$this->add_control(
+			'toc_open',
+			[
+				'label'   => __( 'Open Bookmarks on Load', 'pdf-embed-viewer' ),
+				'type'    => Controls_Manager::SELECT,
+				'default' => '',
+				'options' => [
+					''    => __( 'Use the PDF\'s own setting', 'pdf-embed-viewer' ),
+					'yes' => __( 'Open', 'pdf-embed-viewer' ),
+					'no'  => __( 'Closed', 'pdf-embed-viewer' ),
+				],
+			]
+		);
 
 		$this->end_controls_section();
 
@@ -309,6 +322,9 @@ class PDFEV_Single_Widget extends Widget_Base {
 		);
 		if ( ! empty( $settings['show_download'] ) ) {
 			$atts .= sprintf( ' show_download="%s"', $settings['show_download'] === 'yes' ? 'yes' : 'no' );
+		}
+		if ( ! empty( $settings['toc_open'] ) ) {
+			$atts .= sprintf( ' toc_open="%s"', $settings['toc_open'] === 'yes' ? 'yes' : 'no' );
 		}
 
 		echo do_shortcode( '[pdfev_embed_viewer' . $atts . ']' );

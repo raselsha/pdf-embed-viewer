@@ -1,0 +1,35 @@
+/*
+ * Flipbook skin layer: full toolbar.
+ *
+ * Applied on top of the stock skin (vendor short-black-book-view.css, the
+ * copy embedded in jsData) for the "Dark, full toolbar" and "Light, full
+ * toolbar" skins. The toolbar becomes a bar docked across the bottom edge
+ * instead of a small floating pill, and the book's view stops above it
+ * (the toolbar is 40px tall), so the bar never covers a page.
+ *
+ * Loaded into the viewer's own iframe as text: keep selectors unscoped,
+ * like the stock skin's.
+ */
+
+.view {
+  height: calc(100% - 40px);
+}
+
+.tbox {
+  bottom: 0;
+}
+
+.toolbar {
+  display: block;
+  width: 100%;
+  border-radius: 0;
+  padding: 3px 10px;
+  box-shadow: 0 -1px 0 rgba(255, 255, 255, .06), 0 -4px 10px rgba(0, 0, 0, .25);
+}
+
+.ctrls .prev {
+  left: 8px;
+}
+.ctrls .next {
+  right: 8px;
+}

@@ -172,6 +172,8 @@ class Metabox_General{
         $rtl = get_post_meta( $post_id, 'pdfev_meta_rtl', true );
         $rtl = $rtl ? $rtl : 'no';
 
+        $toc_open = get_post_meta( $post_id, 'pdfev_meta_toc_open', true ) === 'yes' ? 'yes' : 'no';
+
         $filesize = get_post_meta( $post_id, 'pdfev_meta_filesize', true );
         $total_pages = get_post_meta( $post_id, 'pdfev_meta_total_pages', true );
 
@@ -353,6 +355,19 @@ class Metabox_General{
                                 </label>
                             </div>
                         </div>
+
+                        <div class="pdfev-metabox-field">
+                            <div class="pdfev-metabox-field-label">
+                                <p><?php echo esc_html__( 'Open Bookmarks on Load', 'pdf-embed-viewer' )?></p>
+                                <span><?php echo esc_html__('Open the bookmarks panel when this flipbook loads, if the PDF has bookmarks. Also on when the site-wide setting is on. Not on phones.','pdf-embed-viewer') ?></span>
+                            </div>
+                            <div class="pdfev-metabox-field-control">
+                                <label class="switch">
+                                    <input type="checkbox" name="pdfev_meta_toc_open" value="<?php echo esc_attr($toc_open); ?>" <?php echo esc_attr(($toc_open=='yes')?'checked':''); ?>>
+                                    <span class="slider"></span>
+                                </label>
+                            </div>
+                        </div>
                     </div>
 
             </div>
@@ -434,6 +449,9 @@ class Metabox_General{
 
                 $rtl = isset( $_POST['pdfev_meta_rtl'] ) ? sanitize_text_field($_POST['pdfev_meta_rtl']) : 'no';
                 update_post_meta( $post_id, 'pdfev_meta_rtl', $rtl );
+
+                $toc_open = ( isset( $_POST['pdfev_meta_toc_open'] ) && 'yes' === sanitize_text_field( wp_unslash( $_POST['pdfev_meta_toc_open'] ) ) ) ? 'yes' : 'no';
+                update_post_meta( $post_id, 'pdfev_meta_toc_open', $toc_open );
 
                 $filesize = isset( $_POST['pdfev_meta_filesize'] ) ? sanitize_text_field($_POST['pdfev_meta_filesize']) : '';
                 update_post_meta( $post_id, 'pdfev_meta_filesize', $filesize );

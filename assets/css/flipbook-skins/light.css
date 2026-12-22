@@ -1,0 +1,136 @@
+/*
+ * Flipbook skin layer: light colours.
+ *
+ * Applied on top of the stock dark skin (vendor short-black-book-view.css,
+ * the copy embedded in jsData) for the "Light, compact toolbar" and, after
+ * full.css, the "Light, full toolbar" skins. Only colours change here; the
+ * layout comes from the stock skin or full.css.
+ *
+ * Loaded into the viewer's own iframe as text: keep selectors unscoped,
+ * like the stock skin's, so the same selectors here win by coming later.
+ */
+
+.main {
+  color: #444;
+}
+
+a, .cmd {
+  color: #666;
+}
+a:hover, .cmd:hover,
+a.active, .cmd.active {
+  color: #111;
+}
+a:active, .cmd:active {
+  text-shadow: 0 0 2px rgba(0, 0, 0, .2);
+}
+
+/* Toolbar */
+.toolbar {
+  background-color: #fff;
+  background-image: linear-gradient(to bottom, #fff 0, #f1f1f1 100%);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .08), 0 2px 8px rgba(0, 0, 0, .12);
+}
+.buttons > li > a.active, .buttons > li > .cmd.active {
+  background-color: #e4e4e4;
+}
+.dropdown .caret {
+  border-top-color: #666;
+}
+.dropup .caret {
+  border-bottom-color: #666;
+}
+
+/* Settings menu */
+.v-menu {
+  border-color: #ddd;
+  background-color: #fff;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .15);
+}
+.v-menu li .cmd .fa {
+  color: #666;
+}
+.v-menu .divider {
+  background-color: #e5e5e5;
+}
+.v-menu .cmd:hover {
+  background-color: #f2f2f2;
+}
+.v-menu .active, .v-menu .cmd:active {
+  background-color: #e8e8e8;
+}
+
+/* Page number / page count */
+.pages .number, .pages .amount {
+  color: #222;
+  background-color: rgba(0, 0, 0, .06);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, .08);
+}
+.pages .number {
+  border-right-color: rgba(0, 0, 0, .12);
+  background-color: rgba(0, 0, 0, .06);
+}
+.pages .number:focus {
+  background-color: rgba(0, 0, 0, .12);
+}
+
+/* Floating windows: table of contents, share */
+.float-wnd {
+  background-color: #fff;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, .18);
+}
+.float-wnd .head {
+  background-color: #f6f6f6;
+  background-image: linear-gradient(to bottom, #fff 0, #eee 100%);
+  border-color: #ddd;
+  color: #222;
+}
+.float-wnd .body {
+  border-color: #ddd;
+}
+.share .link {
+  border-color: #ddd;
+}
+
+.tocview::-webkit-scrollbar-thumb {
+  background: #ccc;
+}
+.tocview::-webkit-scrollbar-thumb:hover {
+  background: #bbb;
+}
+.tocview::-webkit-scrollbar-thumb:active {
+  background: #aaa;
+}
+.tocview::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-left-color: #fff;
+  border-right-color: #fff;
+}
+
+/* Bookmarks, thumbnails, search results */
+.bookmarks .area:hover,
+.thumbnails .item:hover,
+.search .result:hover {
+  background-color: #f0f0f0;
+}
+.bookmarks .area:active,
+.thumbnails .item:active,
+.search .result:active {
+  background-color: #e6e6e6;
+}
+.bookmarks .togle::before {
+  border-color: #ddd;
+}
+.bookmarks .togle:active::before {
+  border: 9px solid #ddd;
+}
+.search .result {
+  border-bottom-color: #e2e2e2;
+}
+.search .query input {
+  color: #222;
+  background-color: #fff;
+  border: 1px solid #ccc;
+  border-radius: 3px;
+  padding: 4px 6px;
+}

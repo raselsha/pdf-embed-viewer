@@ -14,6 +14,30 @@ window.pdfevPdfParams = function (url, full) {
     : { url: url, disableRange: false, disableAutoFetch: true, disableStream: true, rangeChunkSize: 65536 };
 };
 
+// ============Bookmarks that point at a page number===========
+// A PDF destination normally names its page by reference ([12 0 R /XYZ ...]),
+// but some generators (wkhtmltopdf's "__WKANCHOR_*" names, among others)
+// write the page index instead ([3 /XYZ ...]). pdf.js's own viewer accepts
+// both, but PDFDocumentProxy.getPageIndex() only takes a reference, so
+// 3dflipbook's contents panel and in-page links threw "Invalid pageIndex
+// request" and the click did nothing. pdf.js doesn't expose the class (and
+// its getDocument export is read-only), so the prototype is patched from the
+// first document the flipbook opens (see `ready` in startFlipbook()).
+window.pdfevPatchPdfDoc = function (doc) {
+  var proto = doc && Object.getPrototypeOf(doc);
+  if (!proto || proto.__pdfevPageIndex || typeof proto.getPageIndex !== 'function') {
+    return;
+  }
+  var getPageIndex = proto.getPageIndex;
+  proto.getPageIndex = function (ref) {
+    if (typeof ref === 'number' && ref >= 0 && ref % 1 === 0 && ref < this.numPages) {
+      return Promise.resolve(ref);
+    }
+    return getPageIndex.apply(this, arguments);
+  };
+  proto.__pdfevPageIndex = true;
+};
+
 // ============custom data tabs===========
 // Scoped per .archive-newsletter-style block so several newsletter archives
 // (e.g. one per category) can sit on the same page independently.
@@ -49,43 +73,76 @@ jQuery(document).ready(function ($) {
     return String(n);
   }
 
+  // ============Downloads===========
+  // Counts one download of a PDF and updates every Download button counter on
+  // the page for it. A plain download is already under way (the link itself);
+  // with a protected PDF (Pro "Hide File URL") there is no static link, so this
+  // call mints one and the browser goes there.
+  window.pdfevCountDownload = function (postId, isProtected) {
+    var $buttons = $('.download-btn').filter(function () {
+      return String($(this).data('post-id')) === String(postId);
+    });
+    jQuery.ajax({
+      url: pdfevFronend.ajaxurl,
+      type: 'POST',
+      data: {
+        action: 'pdfev_count_manager_download',
+        ajaxnonce: pdfevFronend.ajaxnonce,
+        post_id: postId,
+      },
+      success: function (response) {
+        if (response.success) {
+          var count = parseInt(response.data.download_count, 10) || 0;
+          $buttons.find('.pdfev-download-counter').text(pdfevCompactCount(count))
+            .closest('.pdfev-count').attr('title', count.toLocaleString('en-US'));
+          if (isProtected && response.data.download_url) {
+            window.location.href = response.data.download_url;
+          }
+        } else {
+          $buttons.find('.pdfev-download-counter').html('Error: ' + response.data.download_count);
+        }
+      },
+      error: function (xhr, status, error) {
+        console.log('Error:', error);
+      }
+    });
+  };
+
+  // The viewer toolbar's Download button (shown when an add-on switches it on
+  // and the document offers downloads: data-pdfev-download, set by
+  // viewer_download_attrs() in PHP). Same path as the page's Download button:
+  // the direct link with its file name, or the protected one minted on click,
+  // and the download counted either way.
+  window.pdfevToolbarDownload = function ($viewer) {
+    var link = $viewer.attr('data-pdfev-download');
+    if (!link) {
+      return;
+    }
+    var isProtected = link === 'protected';
+    if (!isProtected) {
+      var a = document.createElement('a');
+      a.href = link;
+      a.setAttribute('download', $viewer.attr('data-pdfev-download-name') || '');
+      document.body.appendChild(a);
+      a.click();
+      a.parentNode.removeChild(a);
+    }
+    pdfevCountDownload($viewer.data('id'), isProtected);
+  };
+
   // This is the click event for the download button counter. In Pro "Hide File
   // URL" mode, the button has no real href (data-protected="yes") — the actual
   // download link is minted fresh by this same AJAX call and only then
   // navigated to, instead of being a static link sitting in the page.
   $(document).on('click','.download-btn',function(e){
     var $button = $(this);
-    var post_id = $button.data('post-id');
     var isProtected = $button.attr('data-protected') === 'yes';
 
     if (isProtected) {
       e.preventDefault();
     }
 
-    $.ajax({
-        url: pdfevFronend.ajaxurl,
-        type: 'POST',
-        data: {
-          action: 'pdfev_count_manager_download',
-          ajaxnonce: pdfevFronend.ajaxnonce,
-          post_id: post_id,
-        },
-        success: function(response) {
-          if (response.success) {
-            var count = parseInt(response.data.download_count, 10) || 0;
-            $button.find('.pdfev-download-counter').text(pdfevCompactCount(count))
-              .closest('.pdfev-count').attr('title', count.toLocaleString('en-US'));
-            if (isProtected && response.data.download_url) {
-              window.location.href = response.data.download_url;
-            }
-          } else {
-            $button.find('.pdfev-download-counter').html('Error: ' + response.data.download_count);
-          }
-      },
-      error: function(xhr, status, error) {
-          console.log('Error:', error);
-      }
-    });
+    pdfevCountDownload($button.data('post-id'), isProtected);
   });
   // enable 3D flipbook===========
   $('.pdfev-show-flipbook').on('click', function (e) {
@@ -98,7 +155,7 @@ jQuery(document).ready(function ($) {
     
     $parent.find('.pdfev-3dbook-container').show();
     $parent.find('.pdfev-traditional-container').hide();
-    initializeFlipbook();
+    initializeFlipbook($parent);
   });
 
   $('.pdfev-show-traditional').on('click', function (e) {
@@ -458,12 +515,29 @@ jQuery(document).ready(function ($) {
     $reader.trigger('pdfev:scroll-reader-ready', [pdf]);
   }
 
-  function initializeFlipbook() {
-      $('.pdfev-3dbook-viewer').each(function () {
+  // $scope: only the viewers inside it (the Flipbook/Traditional switch
+  // passes its own section); all of them on page load.
+  function initializeFlipbook($scope) {
+      ($scope ? $scope.find('.pdfev-3dbook-viewer') : $('.pdfev-3dbook-viewer')).each(function () {
       let $viewer = $(this);
+      // Back from the Traditional view: a book that was built while visible
+      // is still there, on the reader's page — keep it. One built while
+      // hidden (Traditional is the default view) has no size; shut it down
+      // and build it again now that it shows. Building over a running book
+      // used to leave the old one rendering into a lost WebGL context (a
+      // stream of three.js errors, another download of the PDF, and one more
+      // context per switch, which browsers cap).
+      let oldBook = $viewer.data('pdfevBook');
+      if (oldBook) {
+        if ($viewer.data('pdfevBuiltVisible')) return;
+        try { if (oldBook.dispose) oldBook.dispose(); } catch (err) {}
+        $viewer.removeData('pdfevBook').empty();
+      }
+      $viewer.data('pdfevBuiltVisible', $viewer.is(':visible'));
       let post_id = $viewer.data('id');
       let pdfURL = $viewer.data('pdfev-url');
       let isProtected = $viewer.data('pdfev-protected') === 'yes';
+      // Reading direction is each document's own setting (metabox).
       let docRtl = $viewer.data('pdfev-rtl') === 'yes';
 
       if (!pdfURL && !isProtected) return;
@@ -486,6 +560,44 @@ jQuery(document).ready(function ($) {
         // leaving today's defaults untouched.
         let proOptions = pdfevFronend.flipbookOptions || {};
         let skinFile = proOptions.skinFile || "short-black-book-view.css";
+        let skinCss = jsData.urls["css/" + skinFile];
+        // The template is built from the CSS text embedded in jsData, and only
+        // the stock skin (dark, compact toolbar) is embedded there. The light
+        // and full-toolbar skins in vendor/3dflipbook/css/ were written for an
+        // older template (their rules target .flip-book, the current template
+        // is .main), and a skin with no text at all blanked the whole viewer.
+        // So those skins are the stock skin plus our own layers
+        // (assets/css/flipbook-skins/), which the server sends as skinCss for
+        // the selected skin only (add_flipbook_skin_layers() in PHP). The
+        // stock text stays first: its leading json-data comment is read by
+        // the library.
+        if (!skinCss) {
+          skinFile = "short-black-book-view.css";
+          skinCss = jsData.urls["css/" + skinFile] + (proOptions.skinCss ? "\n" + proOptions.skinCss : "");
+        }
+        // The stock skin's thumbnail spinner points at images/light-loader.gif,
+        // which the library never shipped: a 404 every time the Thumbnails
+        // panel loads, and no spinner. Draw the spinner in CSS instead.
+        skinCss += "\n.thumbnails .loading::after{background-image:none;box-sizing:border-box;" +
+          "border:3px solid rgba(128,128,128,.25);border-top-color:rgba(128,128,128,.85);" +
+          "border-radius:50%;animation:pdfev-thumb-spin .8s linear infinite}" +
+          "@keyframes pdfev-thumb-spin{from{transform:translate(-50%,-50%) rotate(0)}" +
+          "to{transform:translate(-50%,-50%) rotate(360deg)}}" +
+          // Its bookmark arrows are also the wrong way round: a closed group
+          // points down and an open one points right. Closed → right, open → down.
+          "\n.bookmarks .togle i{transform:rotateZ(90deg)}.bookmarks .togle.minimized i{transform:rotateZ(0deg)}";
+
+        // The toolbar's Download button (an add-on switches it on) only
+        // shows once the library has a downloadURL. Only documents that offer
+        // downloads carry data-pdfev-download; the click itself goes through
+        // pdfevToolbarDownload() (see `ready` below), so "protected" never
+        // has to be a real link here.
+        let controls = mobileControls(proOptions);
+        let downloadLink = $viewer.attr('data-pdfev-download');
+        if (downloadLink) {
+          controls = controls || {};
+          controls.downloadURL = downloadLink === 'protected' ? '#' : downloadLink;
+        }
 
         let options = {
           pdf: resolvedUrl,
@@ -498,13 +610,9 @@ jQuery(document).ready(function ($) {
           // place the library actually reads/merges custom overrides into
           // its computed book properties.
           bookStyle: proOptions.style || 'volume',
-          controlsProps: mobileControls(proOptions),
+          controlsProps: controls,
           propertiesCallback: function (props) {
-            // Per-document Reading Direction (metabox, free tier) always
-            // wins over Pro's site-wide RTL toggle — a document's language
-            // direction is a property of that document, not something one
-            // global setting can get right for every book on a
-            // multilingual site.
+            // Reading direction: the document's own setting (docRtl above).
             props.rtl = docRtl;
             if (typeof proOptions.singlePageMode !== 'undefined') {
               props.singlePageMode = proOptions.singlePageMode;
@@ -516,6 +624,43 @@ jQuery(document).ready(function ($) {
               props.backgroundColor = proOptions.backgroundColor;
             }
             return props;
+          },
+          ready: function (scene) {
+            // Bookmarks and links resolve their page through the pdf.js
+            // document: patch it as soon as it exists (pdfevPatchPdfDoc()).
+            var src = scene && scene.pdfLinksHandler && scene.pdfLinksHandler.pdf;
+            if (src && typeof src.getHandler === 'function') {
+              src.getHandler(window.pdfevPatchPdfDoc);
+              // "Open Bookmarks on Load" (site-wide, per PDF or toc_open in the
+              // shortcode): only when this PDF has bookmarks, the panel is
+              // switched on, and the viewer is wide enough that the panel
+              // doesn't cover the whole book (so never on phones).
+              var tocAction = controls && controls.actions && controls.actions.cmdToc;
+              if ($viewer.attr('data-pdfev-toc-open') === 'yes' && $viewer.width() >= 768 &&
+                  !(tocAction && tocAction.enabled === false)) {
+                src.getHandler(function (doc) {
+                  doc.getOutline().then(function (outline) {
+                    var ctrl = scene.ctrl;
+                    if (outline && outline.length && ctrl && ctrl.tocCtrl && !ctrl.tocCtrl.visible) {
+                      ctrl.tocCtrl.setActiveTab('bookmarks');
+                      // Marks this open as intended, for an add-on toolbar
+                      // that closes panels it didn't open itself. Cleared
+                      // once that check (a MutationObserver) has run.
+                      $viewer.attr('data-pdfev-toc-auto', '1');
+                      ctrl.cmdToc();
+                      setTimeout(function () { $viewer.removeAttr('data-pdfev-toc-auto'); }, 0);
+                    }
+                  }).catch(function () {});
+                });
+              }
+            }
+            // The library's own cmdSave just opens downloadURL; route it
+            // through the page's download path (counter, protected links).
+            if (downloadLink && scene && scene.ctrl) {
+              scene.ctrl.cmdSave = function () {
+                window.pdfevToolbarDownload($viewer);
+              };
+            }
           },
           template: function () {
             return {
@@ -538,7 +683,7 @@ jQuery(document).ready(function ($) {
                 },
                 {
                   url: pdfevFronend.pdfevurl + "vendor/3dflipbook/css/" + skinFile,
-                  data: jsData.urls["css/" + skinFile],
+                  data: skinCss,
                 },
               ],
               sounds: {
@@ -574,7 +719,9 @@ jQuery(document).ready(function ($) {
           options.error = onOpenError;
         }
 
-        return $viewer.FlipBook(options);
+        let book = $viewer.FlipBook(options);
+        $viewer.data('pdfevBook', book);
+        return book;
       }
 
       var pdfSize = parseInt($viewer.attr('data-pdfev-size'), 10) || 0;

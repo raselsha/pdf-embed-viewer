@@ -84,6 +84,8 @@ class General_Settings{
         $show_view_switcher = get_option('pdfev_show_view_switcher');
         $show_view_switcher = $show_view_switcher ? $show_view_switcher : 'yes';
 
+        $toc_open = get_option('pdfev_toc_open') === 'yes' ? 'yes' : 'no';
+
         $archive_read =  get_option('pdfev_archive_read');
         $archive_read = $archive_read ? $archive_read : 'no';
 
@@ -248,6 +250,7 @@ class General_Settings{
                         <?php
                         $this->toggle_row('pdfev_flipbook_status', __('Default View: 3D Flipbook', 'pdf-embed-viewer'), $flipbook, __('Open PDFs in the interactive 3D flipbook viewer instead of a plain iframe.', 'pdf-embed-viewer'));
                         $this->toggle_row('pdfev_show_view_switcher', __('Show Flipbook/Traditional Switcher', 'pdf-embed-viewer'), $show_view_switcher, __('Display the Flipbook/Traditional toggle buttons above the viewer. Turn off to always show just the default view, with no switcher (the Download button, controlled separately, is unaffected).', 'pdf-embed-viewer'));
+                        $this->toggle_row('pdfev_toc_open', __('Open Bookmarks on Load', 'pdf-embed-viewer'), $toc_open, __('Open the bookmarks panel when a flipbook loads, on every PDF that has bookmarks. Not on phones or narrow embeds, where it would cover the book. Each PDF can also turn this on for itself.', 'pdf-embed-viewer'));
                         $this->toggle_row('pdfev_archive_read', __('Show Read Button', 'pdf-embed-viewer'), $archive_read, __('Display a Read button on each PDF card in the archive.', 'pdf-embed-viewer'));
                         $this->toggle_row('pdfev_reading_counter', __('Show Reading Counter', 'pdf-embed-viewer'), $reading_counter, __('Track and display how many times each PDF has been viewed.', 'pdf-embed-viewer'));
                         $this->toggle_row('pdfev_archive_download', __('Show Download Button', 'pdf-embed-viewer'), $archive_download, __('Display a Download button on each PDF card in the archive.', 'pdf-embed-viewer'));
@@ -366,7 +369,7 @@ class General_Settings{
                                 [ __('Hide File URL', 'pdf-embed-viewer'), __('The real file path never appears in the page; PDFs are served through a protected link.', 'pdf-embed-viewer') ],
                                 [ __('Premium skins & toolbar', 'pdf-embed-viewer'), __('Modern viewer chrome with page slider, thumbnails, table of contents and search panels.', 'pdf-embed-viewer') ],
                                 [ __('Flipbook controls', 'pdf-embed-viewer'), __('Page-flip sound, autoplay, single/double page mode, zoom limits, background and border colours.', 'pdf-embed-viewer') ],
-                                [ __('Right-to-left reading', 'pdf-embed-viewer'), __('Turn pages right-to-left for Arabic, Urdu, Hebrew and other RTL books.', 'pdf-embed-viewer') ],
+                                [ __('Single-page view on phones', 'pdf-embed-viewer'), __('On phones, one page at a time at full width, in a tall stage with the toolbar underneath, like a reading app.', 'pdf-embed-viewer') ],
                                 [ __('Toolbar buttons on/off', 'pdf-embed-viewer'), __('Show or hide Print, Full Screen, Table of Contents, Share and Download in the viewer.', 'pdf-embed-viewer') ],
                             ];
                             foreach ( $pro_features as $feature ) :
@@ -501,6 +504,7 @@ class General_Settings{
             $archive_template   = isset( $_POST['pdfev_archive_template'] ) ? sanitize_text_field($_POST['pdfev_archive_template']): 'list';
             $flipbook           = isset( $_POST['pdfev_flipbook_status'] ) ? sanitize_text_field($_POST['pdfev_flipbook_status']): 'no';
             $show_view_switcher = isset( $_POST['pdfev_show_view_switcher'] ) ? sanitize_text_field($_POST['pdfev_show_view_switcher']): 'no';
+            $toc_open           = ( isset( $_POST['pdfev_toc_open'] ) && 'yes' === sanitize_text_field( wp_unslash( $_POST['pdfev_toc_open'] ) ) ) ? 'yes' : 'no';
             $archive_read       = isset( $_POST['pdfev_archive_read'] ) ? sanitize_text_field($_POST['pdfev_archive_read']): 'no';
             $reading_counter    = isset( $_POST['pdfev_reading_counter'] ) ? sanitize_text_field($_POST['pdfev_reading_counter']): 'no';
             $archive_download   = isset( $_POST['pdfev_archive_download'] ) ? sanitize_text_field($_POST['pdfev_archive_download']): 'no';
@@ -534,6 +538,7 @@ class General_Settings{
             update_option('pdfev_archive_template',$archive_template);
             update_option('pdfev_flipbook_status',$flipbook);
             update_option('pdfev_show_view_switcher',$show_view_switcher);
+            update_option('pdfev_toc_open', $toc_open);
             update_option('pdfev_archive_read',$archive_read);
             update_option('pdfev_reading_counter',$reading_counter);
             update_option('pdfev_archive_download',$archive_download);

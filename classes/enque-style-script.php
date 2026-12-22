@@ -218,7 +218,48 @@ class Enque_Style{
         // Deliberately called *inside* this guard, not after it, so an
         // add-on's own license check only ever runs on PDF-relevant pages,
         // not site-wide — this is exactly where the old Pro-only code sat.
-        return apply_filters('pdfev_frontend_localize_data', []);
+        return $this->add_flipbook_skin_layers( apply_filters('pdfev_frontend_localize_data', []) );
+    }
+
+    /**
+     * The flipbook library builds its toolbar from the CSS text embedded in
+     * its jsData blob, and only the stock skin (dark, compact toolbar) is
+     * embedded there. The vendor files for the other skins were written for
+     * an older template and no longer match it, so those skins are built
+     * here instead: the stock skin plus our own layers from
+     * assets/css/flipbook-skins/. frontend.js appends the text to the stock
+     * skin's. Only the selected skin's layers are sent, and only when an
+     * add-on (Pro) asked for one of these skins.
+     *
+     * @param array $data Data collected by pdfev_frontend_localize_data.
+     * @return array
+     */
+    private function add_flipbook_skin_layers( $data ){
+        if ( ! is_array( $data ) || empty( $data['skinFile'] ) || ! is_string( $data['skinFile'] ) ) {
+            return $data;
+        }
+
+        $skin_layers = array(
+            'short-white-book-view.css' => array( 'light' ),
+            'black-book-view.css'       => array( 'full' ),
+            'white-book-view.css'       => array( 'full', 'light' ),
+        );
+        if ( ! isset( $skin_layers[ $data['skinFile'] ] ) ) {
+            return $data;
+        }
+
+        $css = '';
+        foreach ( $skin_layers[ $data['skinFile'] ] as $layer ) {
+            $path = PDFEV_Const_Path . 'assets/css/flipbook-skins/' . $layer . '.css';
+            if ( is_readable( $path ) ) {
+                $css .= file_get_contents( $path ) . "\n"; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local plugin file.
+            }
+        }
+        if ( '' !== $css ) {
+            $data['skinCss'] = $css;
+        }
+
+        return $data;
     }
 
     /**

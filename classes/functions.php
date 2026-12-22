@@ -277,7 +277,7 @@ if( ! class_exists('PDFEV_Functions') ){
                         ?>
                     </div>
                     <div class="pdfev-3dbook-container" style="display: <?php echo esc_attr($flipbook=='yes'?'block':'none'); ?>;">
-                        <div class="pdfev-3dbook-viewer" id="pdfev-3dbook-<?php echo esc_attr($post_id); ?>" data-id="<?php echo esc_attr($post_id); ?>" data-pdfev-url="<?php echo esc_attr($display_link); ?>" data-pdfev-rtl="<?php echo $rtl ? 'yes' : 'no'; ?>" <?php echo $is_protected ? 'data-pdfev-protected="yes" data-pdfev-size="' . absint( apply_filters( 'pdfev_pdf_size', 0, $post_id ) ) . '"' : ''; ?>></div>
+                        <div class="pdfev-3dbook-viewer" id="pdfev-3dbook-<?php echo esc_attr($post_id); ?>" data-id="<?php echo esc_attr($post_id); ?>" data-pdfev-url="<?php echo esc_attr($display_link); ?>" data-pdfev-rtl="<?php echo $rtl ? 'yes' : 'no'; ?>" <?php echo $is_protected ? 'data-pdfev-protected="yes" data-pdfev-size="' . absint( apply_filters( 'pdfev_pdf_size', 0, $post_id ) ) . '"' : ''; ?><?php echo self::viewer_download_attrs( $post_id, $atts ) . self::viewer_toc_attr( $post_id, $atts ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped inside. ?>></div>
                         <?php if ( $is_protected ) : ?>
                         <script>
                         // Start downloading the protected PDF right away, while
@@ -568,17 +568,7 @@ if( ! class_exists('PDFEV_Functions') ){
                 return;
             }
 
-            // Default (free-tier) attributes: a direct link with the browser
-            // `download` attribute. An add-on (e.g. pdf-embed-viewer-pro) can
-            // override this via filter to render a protected, on-demand-generated
-            // download link instead — see the .download-btn click handler in
-            // assets/js/frontend.js, which already reacts generically to
-            // data-protected/response.download_url without knowing why.
-            $attrs = apply_filters('pdfev_download_button_attrs', [
-                'href'           => esc_url(self::get_pdf_link($post_id)),
-                'download'       => sanitize_title(get_the_title($post_id)),
-                'data_protected' => false,
-            ], $post_id);
+            $attrs = self::download_link_attrs($post_id);
         ?>
             <a class="button btn download-btn" href="<?php echo !empty($attrs['data_protected']) ? '#' : esc_url($attrs['href']); ?>" data-post-id="<?php echo esc_attr($post_id); ?>" <?php echo !empty($attrs['data_protected']) ? 'data-protected="yes"' : (!empty($attrs['download']) ? 'download="' . esc_attr($attrs['download']) . '"' : ''); ?>>
                 <?php echo self::icon('download'); ?>
@@ -589,6 +579,80 @@ if( ! class_exists('PDFEV_Functions') ){
             </a>
         <?php
         }
+        /**
+         * How a Download link for this PDF works. Default (free tier): a
+         * direct link with the browser `download` attribute. An add-on (e.g.
+         * pdf-embed-viewer-pro) can override this via filter to render a
+         * protected, on-demand-generated download link instead — see
+         * pdfevCountDownload() in assets/js/frontend.js, which already reacts
+         * generically to data-protected/response.download_url without knowing
+         * why.
+         *
+         * @param int $post_id PDF post ID.
+         * @return array { href, download, data_protected }
+         */
+        public static function download_link_attrs($post_id){
+            return apply_filters('pdfev_download_button_attrs', [
+                'href'           => esc_url(self::get_pdf_link($post_id)),
+                'download'       => sanitize_title(get_the_title($post_id)),
+                'data_protected' => false,
+            ], $post_id);
+        }
+
+        /**
+         * Data attributes for a flipbook viewer element, telling the viewer
+         * toolbar's Download button (an add-on such as Pro switches it on)
+         * whether this document offers downloads and how: the direct link
+         * plus a file name, or "protected" when the link is minted on click
+         * by the download-counter AJAX call. Same rules as this document's
+         * own Download button (download_button_single_page_view()), so the
+         * toolbar never offers a download the page itself doesn't. Empty when
+         * downloads are off.
+         *
+         * @param int   $post_id        PDF post ID.
+         * @param array $shortcode_atts Shortcode attributes (show_download).
+         * @return string Escaped attributes, with a leading space, or ''.
+         */
+        public static function viewer_download_attrs($post_id, $shortcode_atts = []){
+            $show_download = isset($shortcode_atts['show_download']) && $shortcode_atts['show_download'] !== ''
+                ? $shortcode_atts['show_download']
+                : get_post_meta( $post_id, 'pdfev_meta_download', true );
+            if ( 'yes' !== $show_download || ! apply_filters( 'pdfev_download_allowed', true, $post_id ) ) {
+                return '';
+            }
+
+            $attrs = self::download_link_attrs($post_id);
+            if ( ! empty( $attrs['data_protected'] ) ) {
+                return ' data-pdfev-download="protected"';
+            }
+            if ( empty( $attrs['href'] ) || '#' === $attrs['href'] ) {
+                return '';
+            }
+
+            return ' data-pdfev-download="' . esc_url( $attrs['href'] ) . '"'
+                . ( ! empty( $attrs['download'] ) ? ' data-pdfev-download-name="' . esc_attr( $attrs['download'] ) . '"' : '' );
+        }
+
+        /**
+         * Data attribute asking the flipbook to open its bookmarks panel on
+         * load. A toc_open shortcode attribute (yes/no) decides for that one
+         * embed; otherwise it opens when this PDF's own switch or the
+         * site-wide setting is on. The viewer script still only opens it when
+         * the PDF actually has bookmarks and the viewer is wide enough.
+         *
+         * @param int   $post_id        PDF post ID.
+         * @param array $shortcode_atts Shortcode attributes (toc_open).
+         * @return string Attribute with a leading space, or ''.
+         */
+        public static function viewer_toc_attr($post_id, $shortcode_atts = []){
+            if ( isset( $shortcode_atts['toc_open'] ) && in_array( $shortcode_atts['toc_open'], [ 'yes', 'no' ], true ) ) {
+                $open = 'yes' === $shortcode_atts['toc_open'];
+            } else {
+                $open = 'yes' === get_post_meta( $post_id, 'pdfev_meta_toc_open', true ) || 'yes' === get_option( 'pdfev_toc_open' );
+            }
+            return $open ? ' data-pdfev-toc-open="yes"' : '';
+        }
+
         public static function download_button($atts=[]){
             $check_download_archive  =  isset($atts['download']) && $atts['download'] != ''? $atts['download'] : get_option('pdfev_archive_download');
             if($check_download_archive == 'yes'): 
