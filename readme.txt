@@ -6,7 +6,7 @@ Tags:              pdf-viewer, pdf-embed, flipbook, 3d-flipbook, ebook
 Requires at least: 3.0
 Tested up to:      7.1
 Requires PHP:      7.0
-Stable tag:        1.6.2
+Stable tag:        1.6.3
 License:           GPLv2 or later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -61,6 +61,7 @@ Display your whole library — or a filtered slice of it — in whichever layout
 **Single PDF** — `[pdfev_embed_viewer id="post_id"]`
 
 * `show_description`, `show_author`, `show_publisher`, `show_year`, `show_edition`, `show_download` — each `yes`/`no`, overrides this document's own setting for just this one embed.
+* `toc_open` — `yes`/`no`, opens the bookmarks (table of contents) panel when the flipbook loads, for just this one embed.
 
 **Archive (multiple PDFs)** — `[pdfev_viewer]`
 
@@ -185,6 +186,15 @@ No. Appsero only collects basic telemetry data after you give permission. It's 1
 12. Settings: display and behavior, archive page, book details and brand colors.
 
 == Changelog ==
+
+= 1.6.3 =
+* Added: "Open Bookmarks on Load" opens the bookmarks (table of contents) panel when the flipbook loads. Turn it on for every PDF in Settings > Display & Behavior, for one PDF in its editor, with `toc_open="yes"` in the shortcode, or in the Elementor Single View widget. Off by default. It only opens on PDFs that have bookmarks, and not on phones or narrow embeds, where the panel would cover the book.
+* Added: a "More Plugins" page under PDF Embed, listing Lieusoft's other WordPress plugins with links to their live demos.
+* Fixed: clicking a bookmark in the table of contents jumps to that page again.
+* Fixed: the Light toolbar skins show the book again. All four toolbar skins (dark and light, compact and full) are rebuilt, with a working thumbnail loader and bookmark arrows that point the right way.
+* Fixed: the toolbar's Download button uses the same link and download counter as the Download button on the page, and the viewer's own Save button follows the Download setting.
+* Fixed: switching between Flipbook and Traditional view more than once no longer breaks the viewer.
+* Changed: the Pro features card lists the single-page view on phones instead of right-to-left, which is already free.
 
 = 1.6.2 =
 * Fixed: the "Pro" tab in the PDF editor (with "Unlock with Pro") kept showing on sites where the Pro add-on is installed and licensed. It now appears only while Pro isn't active.
@@ -420,6 +430,9 @@ No. Appsero only collects basic telemetry data after you give permission. It's 1
 * Initial release 🎉
 
 == Upgrade Notice ==
+
+= 1.6.3 =
+Bookmarks jump to the right page again, the Light skins show the book again, and a new Open Bookmarks on Load option.
 
 = 1.6.2 =
 Pro users no longer see the "Unlock with Pro" tab in the PDF editor.
