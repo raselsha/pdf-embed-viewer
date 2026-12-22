@@ -2561,3 +2561,186 @@ body.post-type-pdfev_embed_viewer{
     }
 }
 .pdfev-tab.pdfev-tab--pro .dashicons { color: #7c3aed; }
+
+/* ===========More Plugins page (classes/more-plugins.php)==========
+   The wrapper also carries .pdfev-settings-page, so the tokens, header and
+   .pdfev-btn styles above apply here; this adds only the product cards. */
+#wpbody-content .pdfev-more-plugins{
+    .pdfev-mp-grid{
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 20px;
+    }
+
+    .pdfev-mp-card{
+        --pdfev-mp-tone: #3858e9;
+        --pdfev-mp-tint: rgba(56, 88, 233, .1);
+        display: flex;
+        flex-direction: column;
+        background: var(--pdfev-admin-surface);
+        border: 1px solid var(--pdfev-admin-border);
+        border-top: 3px solid var(--pdfev-mp-tone);
+        border-radius: var(--pdfev-admin-radius);
+        box-shadow: var(--pdfev-admin-shadow);
+        padding: 22px 22px 20px;
+        transition: box-shadow .15s ease, transform .15s ease;
+
+        &:hover{
+            box-shadow: 0 10px 28px -12px rgba(16, 24, 40, .22);
+            transform: translateY(-2px);
+        }
+
+        &.pdfev-mp-card--green{ --pdfev-mp-tone: #16a34a; --pdfev-mp-tint: rgba(22, 163, 74, .1); }
+        &.pdfev-mp-card--purple{ --pdfev-mp-tone: #7c3aed; --pdfev-mp-tint: rgba(124, 58, 237, .1); }
+        &.pdfev-mp-card--orange{ --pdfev-mp-tone: #ea580c; --pdfev-mp-tint: rgba(234, 88, 12, .1); }
+
+        h2{
+            margin: 0 0 4px;
+            padding: 0;
+            font-size: 16px;
+            font-weight: 600;
+            line-height: 1.3;
+            color: var(--pdfev-admin-ink);
+        }
+    }
+
+    .pdfev-mp-card__head{
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 14px;
+    }
+
+    .pdfev-mp-icon{
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 46px;
+        width: 46px;
+        height: 46px;
+        border-radius: 12px;
+        background: var(--pdfev-mp-tint);
+        color: var(--pdfev-mp-tone);
+
+        svg{
+            width: 24px;
+            height: 24px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+    }
+
+    .pdfev-mp-tag{
+        display: inline-block;
+        font-size: 11.5px;
+        font-weight: 500;
+        color: var(--pdfev-mp-tone);
+        background: var(--pdfev-mp-tint);
+        border-radius: 999px;
+        padding: 2px 9px;
+    }
+
+    .pdfev-mp-desc{
+        margin: 0 0 14px;
+        font-size: 13px;
+        line-height: 1.55;
+        color: var(--pdfev-admin-muted);
+    }
+
+    .pdfev-mp-features{
+        margin: 0 0 20px;
+        padding: 0;
+        list-style: none;
+
+        li{
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0 0 7px;
+            font-size: 13px;
+            color: var(--pdfev-admin-ink);
+        }
+
+        svg{
+            flex: 0 0 16px;
+            width: 16px;
+            height: 16px;
+            fill: none;
+            stroke: var(--pdfev-mp-tone);
+            stroke-width: 2.4;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+    }
+
+    .pdfev-mp-actions{
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: auto;
+
+        .pdfev-btn{
+            flex: 1 1 auto;
+            justify-content: center;
+        }
+
+        .pdfev-btn-primary{
+            background: var(--pdfev-mp-tone);
+            border-color: var(--pdfev-mp-tone);
+
+            &:hover{
+                filter: brightness(.92);
+            }
+        }
+    }
+
+    .pdfev-mp-custom{
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-top: 20px;
+        background: var(--pdfev-admin-surface);
+        border: 1px dashed #c3c8d4;
+        border-radius: var(--pdfev-admin-radius);
+        padding: 18px 22px;
+
+        > .dashicons{
+            flex: 0 0 auto;
+            width: 40px;
+            height: 40px;
+            font-size: 22px;
+            line-height: 40px;
+            text-align: center;
+            border-radius: 10px;
+            background: rgba(56, 88, 233, .1);
+            color: var(--pdfev-admin-accent);
+        }
+
+        > div{
+            flex: 1;
+        }
+
+        h2{
+            margin: 0 0 2px;
+            padding: 0;
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--pdfev-admin-ink);
+        }
+
+        p{
+            margin: 0;
+            font-size: 13px;
+            color: var(--pdfev-admin-muted);
+        }
+    }
+
+    @media (max-width: 600px){
+        .pdfev-mp-custom{
+            flex-wrap: wrap;
+        }
+    }
+}

@@ -68,6 +68,7 @@ if ( ! defined( 'PDFEV_Pro_URL' ) ) {
             require_once PDFEV_Const_Path . 'classes/insert-demo.php';
             require_once PDFEV_Const_Path . 'classes/pro-announcement.php';
             require_once PDFEV_Const_Path . 'classes/pro-offer.php';
+            require_once PDFEV_Const_Path . 'classes/more-plugins.php';
             require_once PDFEV_Const_Path . 'classes/elementor/elementor.php';
             
         }
