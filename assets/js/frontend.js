@@ -515,6 +515,314 @@ jQuery(document).ready(function ($) {
     $reader.trigger('pdfev:scroll-reader-ready', [pdf]);
   }
 
+  /**
+   * The Table of contents and Share windows, redrawn lighter than the stock
+   * skin's (near-black box, gradient title bar, hard shadow, square bottom
+   * corners): one flat surface, rounded all round, a soft shadow, quieter
+   * type, underlined tabs and roomier rows.
+   *
+   * Colours are variables. The dark values sit on :root so a skin layer can
+   * set its own on .main (flipbook-skins/light.css), which wins by being
+   * closer, whatever order the two stylesheets come in. Skipped under an
+   * add-on's premium toolbar (.pdfev-fx-ready), which draws its own panel.
+   */
+  function pdfevPanelCss() {
+    var S = '.main:not(.pdfev-fx-ready) ';
+    return [
+      ':root{--pdfev-wnd-bg:#1e2024;--pdfev-wnd-line:rgba(255,255,255,.08);--pdfev-wnd-ink:#f3f4f6;' +
+        '--pdfev-wnd-text:#cfd3d9;--pdfev-wnd-muted:#8e959f;--pdfev-wnd-hover:rgba(255,255,255,.06);' +
+        '--pdfev-wnd-press:rgba(255,255,255,.1);--pdfev-wnd-accent:#8ab4f8;--pdfev-wnd-field:rgba(255,255,255,.06);' +
+        '--pdfev-wnd-thumb:rgba(255,255,255,.2);--pdfev-wnd-shadow:0 12px 32px rgba(0,0,0,.32)}',
+      // The close button's icon (all skins; see the template below).
+      '.pdfev-x{display:block;width:16px;height:16px}',
+      S + '.float-wnd{border-radius:12px;overflow:hidden;background:var(--pdfev-wnd-bg);color:var(--pdfev-wnd-text);' +
+        'box-shadow:var(--pdfev-wnd-shadow),0 0 0 1px var(--pdfev-wnd-line)}',
+      S + '.float-wnd .head{position:relative;display:flex;align-items:center;min-height:44px;padding:0 44px 0 16px;border:0;' +
+        'border-bottom:1px solid var(--pdfev-wnd-line);border-radius:0;background:none;color:var(--pdfev-wnd-ink);' +
+        'font-size:13px;font-weight:600;letter-spacing:.01em}',
+      S + '.float-wnd .head .close:not(.hidden){top:50%;right:8px;transform:translateY(-50%);display:flex;' +
+        'align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;color:var(--pdfev-wnd-muted);' +
+        'transition:background-color .15s,color .15s}',
+      S + '.float-wnd .head .close:hover{background:var(--pdfev-wnd-hover);color:var(--pdfev-wnd-ink)}',
+      S + '.float-wnd .head .close:active{background:var(--pdfev-wnd-press);text-shadow:none}',
+      S + '.float-wnd .body{border:0}',
+      // Tabs: an underline on the active one, sitting on the row's own line.
+      // (No `display` on the tabs themselves: the library hides a tab with
+      // .hidden, e.g. Bookmarks for a PDF without any.)
+      S + '.h-menu{display:flex;gap:18px;padding:0 16px;border-bottom:1px solid var(--pdfev-wnd-line)}',
+      S + '.h-menu>li>a,' + S + '.h-menu>li>.cmd{padding:10px 0 9px;margin-bottom:-1px;border-bottom:2px solid transparent;' +
+        'font-size:13px;color:var(--pdfev-wnd-muted)}',
+      S + '.h-menu>li>.cmd:hover{color:var(--pdfev-wnd-ink)}',
+      S + '.h-menu>li>.cmd.active{color:var(--pdfev-wnd-ink);border-bottom-color:var(--pdfev-wnd-accent)}',
+      S + '.tocview{margin:0;padding:6px 8px 8px;scrollbar-width:thin;scrollbar-color:var(--pdfev-wnd-thumb) transparent}',
+      S + '.tocview::-webkit-scrollbar{width:8px}',
+      S + '.tocview::-webkit-scrollbar-thumb{background:var(--pdfev-wnd-thumb);border:2px solid transparent;' +
+        'border-radius:8px;background-clip:padding-box}',
+      S + '.tocview::-webkit-scrollbar-track{background:none;border:0}',
+      // Bookmarks: rounded rows, a 16px step per level, chevrons centred.
+      S + '.bookmarks{padding:0}',
+      S + '.bookmarks .area{border-radius:6px}',
+      S + '.bookmarks .area:hover{background:var(--pdfev-wnd-hover)}',
+      S + '.bookmarks .area:active{background:var(--pdfev-wnd-press)}',
+      S + '.bookmarks .cmd{padding-top:6px;padding-bottom:6px;padding-right:8px;font-size:13px;line-height:1.4;' +
+        'color:var(--pdfev-wnd-text)}',
+      S + '.bookmarks .cmd:hover{color:var(--pdfev-wnd-ink)}',
+      [0, 1, 2, 3, 4].map(function (n) {
+        return S + '.bookmarks .level-' + n + ' .cmd{padding-left:' + (24 + 16 * n) + 'px}' +
+          S + '.bookmarks .level-' + n + ' .togle{left:' + (3 + 16 * n) + 'px}';
+      }).join(''),
+      S + '.bookmarks .cmd.togle:not(.hidden){top:0;bottom:0;width:18px;height:auto;padding:0;display:flex;' +
+        'align-items:center;justify-content:center;font-size:13px;color:var(--pdfev-wnd-muted)}',
+      S + '.bookmarks .togle::before{border-color:var(--pdfev-wnd-press)}',
+      S + '.bookmarks .togle:active::before{border:9px solid var(--pdfev-wnd-press)}',
+      S + '.thumbnails .item{padding:6px;border-radius:8px}',
+      S + '.thumbnails .item:hover{background:var(--pdfev-wnd-hover)}',
+      S + '.thumbnails .item:active{background:var(--pdfev-wnd-press)}',
+      S + '.thumbnails .heading{margin-top:5px;font-size:12px;color:var(--pdfev-wnd-muted)}',
+      S + '.search{padding:0}',
+      S + '.search .query{padding:8px 2px 6px}',
+      S + '.search .query input{height:34px;padding:0 10px;border:1px solid var(--pdfev-wnd-line);border-radius:8px;' +
+        'background:var(--pdfev-wnd-field);color:var(--pdfev-wnd-ink);font-size:13px}',
+      S + '.search .query input:focus{border-color:var(--pdfev-wnd-accent)}',
+      S + '.search .query input::placeholder{color:var(--pdfev-wnd-muted)}',
+      S + '.search .result{padding:8px 10px;border:0;border-radius:6px;font-size:12px;line-height:1.5;color:var(--pdfev-wnd-text)}',
+      S + '.search .result+.result{margin-top:4px;box-shadow:0 -3px 0 -2px var(--pdfev-wnd-line)}',
+      S + '.search .result a{color:inherit}',
+      S + '.search .result:hover{background:var(--pdfev-wnd-hover)}',
+      S + '.search .result:active{background:var(--pdfev-wnd-press)}',
+      S + '.search .status{padding:6px 0;color:var(--pdfev-wnd-muted)}',
+      S + '.share .link{padding:8px 10px;border:1px solid var(--pdfev-wnd-line);border-radius:8px;' +
+        'background:var(--pdfev-wnd-field);color:var(--pdfev-wnd-text)}',
+      S + '.share .btn{border-radius:8px;color:var(--pdfev-wnd-muted)}',
+      S + '.share .btn:hover{background:var(--pdfev-wnd-hover);color:var(--pdfev-wnd-ink)}'
+    ].join('\n');
+  }
+
+  // The windows' close icon: a clean SVG X instead of the icon font's ×.
+  function pdfevCloseIcon() {
+    return '<svg class="pdfev-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
+      'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+  }
+
+  /**
+   * The flipbook's Table of contents panel (bookmarks, thumbnails, search)
+   * floats over the edge of the book, so on a two-page spread it covered a
+   * page — including the page a bookmark had just opened.
+   *
+   * - Wide viewers (768px and up): while the panel is open the book moves
+   *   beside it. The 3D view sizes itself from .view on the iframe window's
+   *   resize event, so .view is narrowed and resize fired.
+   * - The panel is also a drawer: a handle near the top of its inner edge
+   *   (clear of the book's own page arrows, which sit halfway down) slides
+   *   it out of the way and stays on the viewer's edge, as a bookmark tab,
+   *   to pull it back. Its × still closes it outright (the toolbar's
+   *   contents button opens it again).
+   * - Narrower viewers keep the panel over the book and slide it away once
+   *   a bookmark, thumbnail or search result has been chosen.
+   * - The panel normally sits on the left; an add-on skin docks it on the
+   *   right for right-to-left books, and everything mirrors then.
+   */
+  function pdfevTocPanel($viewer, scene) {
+    var frame = $viewer.find('iframe')[0];
+    var doc = frame && frame.contentDocument;
+    var win = frame && frame.contentWindow;
+    var ctrl = scene && scene.ctrl;
+    if (!doc || !win || !ctrl || !ctrl.tocCtrl) return;
+    var wnd = doc.querySelector('.widFloatWnd');
+    var view = doc.querySelector('.view');
+    var host = view && view.parentElement;
+    if (!wnd || !host) return;
+
+    var hideText = pdfevFronend.toc_hide_text || 'Hide table of contents';
+    var showText = pdfevFronend.toc_show_text || 'Show table of contents';
+    var side = 0;          // room kept for the open panel, px
+    var onRight = false;   // panel docked on the right (RTL in an add-on skin)
+    var wasOpen = false;
+    var collapsed = false; // slid away with the handle, as opposed to closed
+    var sliding = false;
+    var handleTop = 0;     // px from the panel's container top
+    var queued = false;
+
+    var handle = doc.createElement('a');
+    handle.className = 'pdfev-toc-handle';
+    handle.href = '#';
+    handle.setAttribute('role', 'button');
+    var svg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
+      'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"';
+    // Bookmark mark (shown once slid away, so the tab says what it opens) + arrow.
+    handle.innerHTML = svg + ' class="pdfev-toc-handle-mark"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>' +
+      svg + ' class="pdfev-toc-handle-arrow"><path d=""/></svg>';
+    handle.hidden = true;
+    wnd.parentElement.appendChild(handle);
+    var arrow = handle.querySelector('.pdfev-toc-handle-arrow path');
+
+    function isOpen() {
+      return !!ctrl.tocCtrl.visible && !wnd.classList.contains('hidden');
+    }
+
+    // The library's own contents toggle, kept for the handle: ctrl.cmdToc
+    // itself is wrapped below.
+    var togglePanel = ctrl.cmdToc;
+
+    function open() {
+      // An intended open, like "Open Bookmarks on Load": an add-on toolbar
+      // closes panels it didn't open itself unless this is set.
+      $viewer.attr('data-pdfev-toc-auto', '1');
+      togglePanel.call(ctrl);
+      setTimeout(function () { $viewer.removeAttr('data-pdfev-toc-auto'); }, 0);
+    }
+
+    // Restart a slide on the panel or the handle. Data attributes, never the
+    // panel's class: Pro's premium skin watches that class and closes any
+    // open it didn't ask for.
+    function slide(el, dir) {
+      el.removeAttribute('data-pdfev-toc-anim');
+      void el.offsetWidth;
+      el.setAttribute('data-pdfev-toc-anim', dir);
+    }
+
+    function collapse() {
+      if (sliding || !isOpen()) return;
+      sliding = true;
+      // Panel and handle slide out together; the handle ends on the
+      // container's edge, right where it then stays as the bookmark tab.
+      slide(wnd, 'out');
+      slide(handle, 'out');
+      setTimeout(function () {
+        sliding = false;
+        collapsed = true;
+        if (ctrl.tocCtrl.visible) ctrl.tocCtrl.hide();
+        wnd.removeAttribute('data-pdfev-toc-anim');
+        handle.removeAttribute('data-pdfev-toc-anim');
+        apply(); // now, not next frame: no frame with the handle back in place
+      }, 220);
+    }
+
+    handle.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (isOpen()) collapse(); else open();
+    });
+
+    // While the panel is only slid away the drawer is still there, behind
+    // its handle: the toolbar's contents button stays lit, and a click on it
+    // then puts the drawer away, handle and all, as it does an open panel.
+    // (An add-on toolbar mirrors that button, so it stays lit as well.)
+    var updateViewState = ctrl.updateViewState;
+    ctrl.updateViewState = function () {
+      updateViewState.apply(this, arguments);
+      if (collapsed && this.viewState && this.viewState.cmdToc) {
+        this.viewState.cmdToc.active = true;
+      }
+    };
+    ctrl.cmdToc = function () {
+      if (collapsed && !isOpen()) {
+        collapsed = false;
+        apply();
+        ctrl.updateView();
+        return;
+      }
+      return togglePanel.apply(this, arguments);
+    };
+
+    function apply() {
+      queued = false;
+      if (sliding) return;
+      var openNow = isOpen();
+      var hostBox = host.getBoundingClientRect();
+      // The panel's place from layout (offsetLeft/Width), not its on-screen
+      // box: that one moves with the slide-in animation.
+      var opBox = (wnd.offsetParent || host).getBoundingClientRect();
+      var wndLeft = opBox.left + wnd.offsetLeft;
+      var wndRight = wndLeft + wnd.offsetWidth;
+
+      var parentW = (wnd.offsetParent || host).clientWidth;
+      var slideIn = false;
+      if (openNow) {
+        onRight = (wndLeft + wndRight) / 2 > hostBox.left + hostBox.width / 2;
+        wnd.setAttribute('data-pdfev-toc-side', onRight ? 'right' : 'left');
+        // How far panel and handle slide: until the panel's inner edge (and
+        // so the handle) reaches the container's edge.
+        wnd.parentElement.style.setProperty('--pdfev-toc-travel',
+          (onRight ? parentW - wnd.offsetLeft : wnd.offsetLeft + wnd.offsetWidth) + 'px');
+        if (!wasOpen) {
+          // Slide in, whichever control opened it; the handle rides along.
+          collapsed = false;
+          slideIn = true;
+          slide(wnd, 'in');
+        }
+      }
+      wasOpen = openNow;
+
+      var next = 0;
+      if (openNow && host.clientWidth >= 768) {
+        next = Math.max(0, Math.round(onRight ? hostBox.right - wndLeft : wndRight - hostBox.left) + 30);
+      }
+      if (next !== side) {
+        side = next;
+        // The book's backdrop is .view's own background (the 3D canvas is
+        // transparent); paint it behind the panel as well, or the strip the
+        // book moved out of shows the page through the viewer.
+        var vs = win.getComputedStyle(view);
+        ['backgroundColor', 'backgroundImage', 'backgroundSize', 'backgroundPosition', 'backgroundRepeat'].forEach(function (k) {
+          host.style[k] = side ? vs[k] : '';
+        });
+        view.style.marginLeft = side && !onRight ? side + 'px' : '';
+        view.style.width = side ? 'calc(100% - ' + side + 'px)' : '';
+        host.style.setProperty('--pdfev-toc-side', side + 'px');
+        host.classList.toggle('pdfev-toc-side', side > 0 && !onRight);
+        host.classList.toggle('pdfev-toc-side-right', side > 0 && onRight);
+        win.dispatchEvent(new win.Event('resize'));
+      }
+
+      // The handle: on the panel's inner edge while it is open, on the
+      // viewer's edge once it has been slid away.
+      handle.classList.toggle('is-right', onRight);
+      handle.classList.toggle('is-collapsed', !openNow);
+      if (openNow) {
+        // Just under the panel's title bar; kept while slid away.
+        handleTop = wnd.offsetTop + Math.min(48, Math.max(0, wnd.offsetHeight - 64));
+        // Anchored on the panel's side, so it grows outward on hover.
+        handle.style.left = onRight ? '' : (wnd.offsetLeft + wnd.offsetWidth) + 'px';
+        handle.style.right = onRight ? (parentW - wnd.offsetLeft) + 'px' : '';
+      } else {
+        handle.style.left = onRight ? '' : '0px';
+        handle.style.right = onRight ? '0px' : '';
+      }
+      handle.style.top = Math.round(handleTop) + 'px';
+      // Arrow points the way the panel will move.
+      arrow.setAttribute('d', (openNow ? !onRight : onRight) ? 'M15 18l-6-6 6-6' : 'M9 18l6-6-6-6');
+      var label = openNow ? hideText : showText;
+      handle.setAttribute('title', label);
+      handle.setAttribute('aria-label', label);
+      handle.setAttribute('aria-expanded', openNow ? 'true' : 'false');
+      if (slideIn) slide(handle, 'in');
+      handle.hidden = !(openNow || collapsed);
+    }
+
+    function queue() {
+      if (queued) return;
+      queued = true;
+      win.requestAnimationFrame(apply);
+    }
+
+    // Straight away, not next frame: an open must start its slide (panel and
+    // handle together) before the panel is ever painted in place. apply()
+    // only writes data attributes on the panel, so this can't loop.
+    new win.MutationObserver(function () {
+      if (!sliding) apply();
+    }).observe(wnd, { attributes: true, attributeFilter: ['class', 'style'] });
+    win.addEventListener('resize', queue);
+
+    // Over the book (narrow viewers): get out of the way once a page is chosen.
+    wnd.addEventListener('click', function (e) {
+      if (side || !e.target.closest) return;
+      var pick = e.target.closest('.bookmarks a.cmd:not(.togle), .thumbnails .item a, .results a, .results .item');
+      if (pick) setTimeout(collapse, 0);
+    });
+
+    queue();
+  }
+
   // $scope: only the viewers inside it (the Flipbook/Traditional switch
   // passes its own section); all of them on page load.
   function initializeFlipbook($scope) {
@@ -585,7 +893,42 @@ jQuery(document).ready(function ($) {
           "to{transform:translate(-50%,-50%) rotate(360deg)}}" +
           // Its bookmark arrows are also the wrong way round: a closed group
           // points down and an open one points right. Closed → right, open → down.
-          "\n.bookmarks .togle i{transform:rotateZ(90deg)}.bookmarks .togle.minimized i{transform:rotateZ(0deg)}";
+          "\n.bookmarks .togle i{transform:rotateZ(90deg)}.bookmarks .togle.minimized i{transform:rotateZ(0deg)}" +
+          // The Table of contents drawer (pdfevTocPanel()): its handle, the
+          // slide in/out (animations, so a skin's own `transform` on the
+          // panel doesn't get in the way), and the book's side arrow kept
+          // clear of the open panel.
+          "\n.pdfev-toc-handle{position:absolute;z-index:3;display:flex;flex-direction:column;align-items:center;" +
+          "justify-content:center;gap:6px;box-sizing:border-box;width:18px;height:54px;padding:0;" +
+          "border-radius:0 9px 9px 0;line-height:1;text-decoration:none;cursor:pointer;" +
+          "box-shadow:3px 0 8px rgba(0,0,0,.22);transition:width .15s ease,height .15s ease;" +
+          // The panel's own colours, from the same variables its stylesheet
+          // uses, so a skin's light/dark switch recolours the handle too. The
+          // panel's computed text colour was copied before, but an add-on
+          // skin colours only the panel's title bar, so in its dark mode the
+          // arrow came out dark on dark.
+          "background:var(--pdfev-wnd-bg,#1e2024);color:var(--pdfev-wnd-ink,#f3f4f6)}" +
+          ".pdfev-fx-ready .pdfev-toc-handle{background:var(--fx-surface,#fff);color:var(--fx-ink,#111827)}" +
+          ".pdfev-toc-handle svg{display:block;flex:none;width:16px;height:16px}" +
+          ".pdfev-toc-handle .pdfev-toc-handle-mark{display:none}" +
+          ".pdfev-toc-handle.is-right{--pdfev-toc-dir:1;border-radius:9px 0 0 9px;box-shadow:-3px 0 8px rgba(0,0,0,.22)}" +
+          ".pdfev-toc-handle:hover,.pdfev-toc-handle:focus-visible{width:22px}" +
+          ".pdfev-toc-handle.is-collapsed{width:32px;height:68px;border-radius:0 10px 10px 0}" +
+          ".pdfev-toc-handle.is-right.is-collapsed{border-radius:10px 0 0 10px}" +
+          ".pdfev-toc-handle.is-collapsed:hover,.pdfev-toc-handle.is-collapsed:focus-visible{width:36px}" +
+          ".pdfev-toc-handle.is-collapsed .pdfev-toc-handle-mark{display:block;width:17px;height:17px}" +
+          ".pdfev-toc-handle.is-collapsed .pdfev-toc-handle-arrow{width:14px;height:14px}" +
+          ".pdfev-toc-handle[hidden]{display:none}" +
+          ".widFloatWnd[data-pdfev-toc-side=right]{--pdfev-toc-dir:1}" +
+          // Same keyframes, distance and timing for panel and handle, so
+          // they move as one piece.
+          ".widFloatWnd[data-pdfev-toc-anim=in],.pdfev-toc-handle[data-pdfev-toc-anim=in]{animation:pdfev-toc-in .24s ease-out}" +
+          ".widFloatWnd[data-pdfev-toc-anim=out],.pdfev-toc-handle[data-pdfev-toc-anim=out]{animation:pdfev-toc-out .22s ease-in forwards}" +
+          "@keyframes pdfev-toc-in{from{transform:translateX(calc(var(--pdfev-toc-dir,-1) * var(--pdfev-toc-travel,calc(100% + 40px))))}to{transform:none}}" +
+          "@keyframes pdfev-toc-out{from{transform:none}to{transform:translateX(calc(var(--pdfev-toc-dir,-1) * var(--pdfev-toc-travel,calc(100% + 40px))))}}" +
+          ".pdfev-toc-side .ctrls .prev{margin-left:var(--pdfev-toc-side,0)}" +
+          ".pdfev-toc-side-right .ctrls .next{margin-right:var(--pdfev-toc-side,0)}" +
+          "\n" + pdfevPanelCss();
 
         // The toolbar's Download button (an add-on switches it on) only
         // shows once the library has a downloadURL. Only documents that offer
@@ -593,6 +936,24 @@ jQuery(document).ready(function ($) {
         // pdfevToolbarDownload() (see `ready` below), so "protected" never
         // has to be a real link here.
         let controls = mobileControls(proOptions);
+        // The mouse wheel scrolls the page, as it does everywhere else on it:
+        // zooming on a plain wheel trapped visitors who scrolled down to the
+        // book. Ctrl + wheel zooms (trackpad pinches arrive as Ctrl + wheel
+        // too), and so do the toolbar's zoom buttons. flags: 1 = Ctrl
+        // (EventsToActions.getEventFlags() in the library).
+        controls = controls || {};
+        controls.actions = controls.actions || {};
+        controls.actions.mouseCmdWheelZoom = $.extend({ enabled: true, type: 'mousewheel', code: 0 },
+          controls.actions.mouseCmdWheelZoom, { flags: 1 });
+        // Single page is a Pro feature. Without the add-on the book is always
+        // the two-page spread: no "Single page" item in the toolbar's menu,
+        // and phones don't switch to one page on their own (the library does
+        // by default). The free viewer's box is landscape, so on a phone the
+        // spread's pages are as big as a lone page would be.
+        if (!pdfevFronend.flipbookOptions) {
+          controls.actions.cmdSinglePage = $.extend({}, controls.actions.cmdSinglePage,
+            { enabled: false, enabledInNarrow: false, active: false, activeForMobile: false });
+        }
         let downloadLink = $viewer.attr('data-pdfev-download');
         if (downloadLink) {
           controls = controls || {};
@@ -614,8 +975,15 @@ jQuery(document).ready(function ($) {
           propertiesCallback: function (props) {
             // Reading direction: the document's own setting (docRtl above).
             props.rtl = docRtl;
-            if (typeof proOptions.singlePageMode !== 'undefined') {
-              props.singlePageMode = proOptions.singlePageMode;
+            // Single page (Pro: Page Mode, phones, the toolbar's "Single
+            // page") is the library's 'half' book: one page, always in the
+            // middle, and every turn flips one page. Its default, 'full',
+            // zooms into one page of the two-page spread instead, so the whole
+            // book slid left and right as pages went by, the other page half
+            // in view. The add-on's own value is ignored for the same reason
+            // (before Pro 1.0.2 it sent 'full' for "Single Page").
+            if (pdfevFronend.flipbookOptions) {
+              props.singlePageMode = 'half';
             }
             if (typeof proOptions.autoPlayDuration !== 'undefined') {
               props.autoPlayDuration = proOptions.autoPlayDuration;
@@ -626,6 +994,7 @@ jQuery(document).ready(function ($) {
             return props;
           },
           ready: function (scene) {
+            try { pdfevTocPanel($viewer, scene); } catch (err) {}
             // Bookmarks and links resolve their page through the pdf.js
             // document: patch it as soon as it exists (pdfevPatchPdfDoc()).
             var src = scene && scene.pdfLinksHandler && scene.pdfLinksHandler.pdf;
@@ -661,13 +1030,62 @@ jQuery(document).ready(function ($) {
                 window.pdfevToolbarDownload($viewer);
               };
             }
+            // Switching between one page and the spread rebuilds the book
+            // ('half' mode); done mid-turn, the turn's promise is rejected and
+            // the book lands on page 1. Let a turn in progress finish first.
+            var ctrl = scene && scene.ctrl;
+            if (ctrl && typeof ctrl.cmdSinglePage === 'function') {
+              var switchPageMode = ctrl.cmdSinglePage;
+              ctrl.cmdSinglePage = function () {
+                var tries = 0;
+                (function attempt() {
+                  var book = ctrl.book;
+                  if (book && typeof book.isProcessing === 'function' && book.isProcessing() && ++tries < 40) {
+                    setTimeout(attempt, 100);
+                    return;
+                  }
+                  switchPageMode.call(ctrl);
+                })();
+              };
+            }
+            // Add-on flag (Pro): the phone layout follows the screen after
+            // the first load too. A phone turned from landscape to portrait,
+            // or a window made narrow, kept the two-page spread, small in
+            // the middle of the tall phone stage. Crossing the line switches
+            // to one page, and back to the Page Mode setting once wide again.
+            // Only on crossing it, so a reader's own pick from the toolbar
+            // stays until the next crossing.
+            if (ctrl && proOptions.mobileSinglePage && window.matchMedia) {
+              var phone = window.matchMedia('(max-width: 767px)');
+              var singleAction = ((proOptions.controlsProps || {}).actions || {}).cmdSinglePage || {};
+              var frame = $viewer.find('iframe')[0];
+              var followScreen = function () {
+                // Rebuilt since (see oldBook above): this book is gone.
+                if (!frame || !frame.isConnected) {
+                  if (phone.removeEventListener) phone.removeEventListener('change', followScreen);
+                  else if (phone.removeListener) phone.removeListener(followScreen);
+                  return;
+                }
+                var book = ctrl.book;
+                if (!book || typeof book.isHalfBookMode !== 'function') return;
+                // The add-on's own toolbar also opens an embed narrower than
+                // 700px on one page (flipa-toolbar.js), so widening the window
+                // around such an embed keeps it there, as a fresh load would.
+                var fx = frame.contentDocument && frame.contentDocument.querySelector('.main.pdfev-fx-ready');
+                var wantSingle = phone.matches || !!singleAction.active || (!!fx && $viewer.width() < 700);
+                if (book.isHalfBookMode() !== wantSingle) ctrl.cmdSinglePage();
+              };
+              if (phone.addEventListener) phone.addEventListener('change', followScreen);
+              else if (phone.addListener) phone.addListener(followScreen);
+            }
           },
           template: function () {
             return {
               html: [
                 {
                   url: pdfevFronend.pdfevurl + "vendor/3dflipbook/templates/default-book-view.html",
-                  data: jsData.urls["templates/default-book-view.html"],
+                  data: jsData.urls["templates/default-book-view.html"]
+                    .replace(/<i class="fa fa-times"><\/i>/g, pdfevCloseIcon()),
                 },
               ],
               script: [

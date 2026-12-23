@@ -6,7 +6,7 @@ Tags:              pdf-viewer, pdf-embed, flipbook, 3d-flipbook, ebook
 Requires at least: 3.0
 Tested up to:      7.1
 Requires PHP:      7.0
-Stable tag:        1.6.3
+Stable tag:        1.6.4
 License:           GPLv2 or later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -186,6 +186,14 @@ No. Appsero only collects basic telemetry data after you give permission. It's 1
 12. Settings: display and behavior, archive page, book details and brand colors.
 
 == Changelog ==
+
+= 1.6.4 =
+* Fixed: the table of contents panel (bookmarks, thumbnails, search) no longer hides the page a bookmark opens. On viewers 768px and wider the book moves beside the open panel; on phones and narrow embeds the panel slides away once a bookmark, thumbnail or search result is chosen.
+* Added: the table of contents panel is a drawer. A handle near the top of its edge slides it out of the way and leaves a bookmark tab on the viewer's edge to pull it back. Its X still closes it, and the toolbar's contents button stays lit while the drawer is slid away.
+* Changed: lighter table of contents and share windows: one rounded surface with a soft shadow, a clean X close icon, underlined tabs and roomier rows. The Light skins get a light panel.
+* Changed: the mouse wheel scrolls the page instead of zooming the book, so visitors scrolling down the page are no longer caught by it. Ctrl + wheel, a trackpad pinch and the toolbar's zoom buttons still zoom.
+* Changed: single page is a Pro feature. Without Pro the flipbook always shows the two-page spread: the toolbar menu no longer has "Single page" and phones no longer switch to one page on their own.
+* Fixed (with the Pro add-on): single page shows one page in the middle and turns one page at a time, instead of sliding the two-page spread from side to side. Phones also follow the screen after loading (turning the phone or narrowing the window switches to one page and back), and switching while a page is turning no longer jumps back to page 1.
 
 = 1.6.3 =
 * Added: "Open Bookmarks on Load" opens the bookmarks (table of contents) panel when the flipbook loads. Turn it on for every PDF in Settings > Display & Behavior, for one PDF in its editor, with `toc_open="yes"` in the shortcode, or in the Elementor Single View widget. Off by default. It only opens on PDFs that have bookmarks, and not on phones or narrow embeds, where the panel would cover the book.
@@ -430,6 +438,9 @@ No. Appsero only collects basic telemetry data after you give permission. It's 1
 * Initial release 🎉
 
 == Upgrade Notice ==
+
+= 1.6.4 =
+The table of contents no longer covers the page a bookmark opens and slides away like a drawer, and the mouse wheel scrolls the page again (Ctrl + wheel zooms).
 
 = 1.6.3 =
 Bookmarks jump to the right page again, the Light skins show the book again, and a new Open Bookmarks on Load option.

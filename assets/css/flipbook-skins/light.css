@@ -74,63 +74,20 @@ a:active, .cmd:active {
   background-color: rgba(0, 0, 0, .12);
 }
 
-/* Floating windows: table of contents, share */
-.float-wnd {
-  background-color: #fff;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, .18);
-}
-.float-wnd .head {
-  background-color: #f6f6f6;
-  background-image: linear-gradient(to bottom, #fff 0, #eee 100%);
-  border-color: #ddd;
-  color: #222;
-}
-.float-wnd .body {
-  border-color: #ddd;
-}
-.share .link {
-  border-color: #ddd;
-}
-
-.tocview::-webkit-scrollbar-thumb {
-  background: #ccc;
-}
-.tocview::-webkit-scrollbar-thumb:hover {
-  background: #bbb;
-}
-.tocview::-webkit-scrollbar-thumb:active {
-  background: #aaa;
-}
-.tocview::-webkit-scrollbar-track {
-  background: #f1f1f1;
-  border-left-color: #fff;
-  border-right-color: #fff;
-}
-
-/* Bookmarks, thumbnails, search results */
-.bookmarks .area:hover,
-.thumbnails .item:hover,
-.search .result:hover {
-  background-color: #f0f0f0;
-}
-.bookmarks .area:active,
-.thumbnails .item:active,
-.search .result:active {
-  background-color: #e6e6e6;
-}
-.bookmarks .togle::before {
-  border-color: #ddd;
-}
-.bookmarks .togle:active::before {
-  border: 9px solid #ddd;
-}
-.search .result {
-  border-bottom-color: #e2e2e2;
-}
-.search .query input {
-  color: #222;
-  background-color: #fff;
-  border: 1px solid #ccc;
-  border-radius: 3px;
-  padding: 4px 6px;
+/* Floating windows: table of contents, share.
+ * The layout and the dark colours come from the viewer script (pdfevPanelCss()
+ * in assets/js/frontend.js), as variables. Set on .main, these win over its
+ * :root values by being closer, whichever stylesheet comes last. */
+.main {
+  --pdfev-wnd-bg: #fff;
+  --pdfev-wnd-line: rgba(15, 23, 42, .09);
+  --pdfev-wnd-ink: #111827;
+  --pdfev-wnd-text: #374151;
+  --pdfev-wnd-muted: #6b7280;
+  --pdfev-wnd-hover: rgba(15, 23, 42, .05);
+  --pdfev-wnd-press: rgba(15, 23, 42, .09);
+  --pdfev-wnd-accent: #2563eb;
+  --pdfev-wnd-field: #f8fafc;
+  --pdfev-wnd-thumb: rgba(15, 23, 42, .2);
+  --pdfev-wnd-shadow: 0 12px 32px rgba(15, 23, 42, .16);
 }

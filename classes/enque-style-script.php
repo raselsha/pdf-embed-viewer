@@ -148,6 +148,8 @@ class Enque_Style{
             'ajaxnonce'   => wp_create_nonce('pdf_ajax_nonce'),
             'pdfevurl' => esc_url(PDFEV_Const_URL),
             'post_id' => get_the_ID(),
+            'toc_hide_text' => __( 'Hide table of contents', 'pdf-embed-viewer' ),
+            'toc_show_text' => __( 'Show table of contents', 'pdf-embed-viewer' ),
         );
 
         if (!empty($flipbook_pro_js)) {
@@ -294,6 +296,8 @@ class Enque_Style{
             'ajaxnonce'=> wp_create_nonce('pdf_ajax_nonce'),
             'pdfevurl' => esc_url(PDFEV_Const_URL),
             'post_id'  => get_the_ID(),
+            'toc_hide_text' => __( 'Hide table of contents', 'pdf-embed-viewer' ),
+            'toc_show_text' => __( 'Show table of contents', 'pdf-embed-viewer' ),
         );
         if (!empty($flipbook_pro_js)) {
             $pdfev_frontend_data['flipbookOptions'] = $flipbook_pro_js;
